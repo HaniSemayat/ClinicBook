@@ -105,6 +105,9 @@ public class AppointmentsController : ControllerBase
         if (User.IsInRole("Patient") && appointment.PatientId != GetCurrentUserId())
             return Forbid();
 
+        if (User.IsInRole("Doctor") && !User.IsInRole("Admin") && !IsAuthorizedDoctor(appointment.DoctorId))
+            return Forbid();
+
         return Ok(appointment);
     }
 
@@ -203,6 +206,9 @@ public class AppointmentsController : ControllerBase
         if (User.IsInRole("Patient") && appointment.PatientId != GetCurrentUserId())
             return Forbid();
 
+        if (User.IsInRole("Doctor") && !User.IsInRole("Admin") && !IsAuthorizedDoctor(appointment.DoctorId))
+            return Forbid();
+
         var metadata = _uploadService.GetAppointmentPhoto(id);
 
         if (metadata is null)
@@ -270,6 +276,15 @@ public class AppointmentsController : ControllerBase
         if (Request.Query.Count > 0)
             return BadRequest(ApiErrorResponse.Create(
                 "UNKNOWN_PARAMETER", "Unknown query parameters are not allowed."));
+
+        var existing = _appointmentService.GetById(id);
+
+        if (existing is null)
+            return NotFound(ApiErrorResponse.Create(
+                "APPOINTMENT_NOT_FOUND", $"Appointment {id} was not found."));
+
+        if (User.IsInRole("Doctor") && !User.IsInRole("Admin") && !IsAuthorizedDoctor(existing.DoctorId))
+            return Forbid();
 
         try
         {
@@ -339,6 +354,16 @@ public class AppointmentsController : ControllerBase
             ?? User.FindFirstValue("sub");
 
         return int.TryParse(userId, out var id) ? id : 0;
+    }
+
+    private bool IsAuthorizedDoctor(int appointmentDoctorId)
+    {
+        var doctorIdClaim = User.FindFirstValue("doctor_id")
+            ?? User.FindFirstValue("doctorId");
+
+        return int.TryParse(doctorIdClaim, out var claimedDoctorId) &&
+               claimedDoctorId > 0 &&
+               claimedDoctorId == appointmentDoctorId;
     }
 }
 
