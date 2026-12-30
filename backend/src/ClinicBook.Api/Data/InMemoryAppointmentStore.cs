@@ -71,6 +71,13 @@ public class InMemoryAppointmentStore
             if (appointment is null)
                 return false;
 
+            var key = GetSlotKey(appointment.DoctorId, appointment.StartTime);
+
+            if (string.Equals(status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+            {
+                _bookedSlots.Remove(key);
+            }
+
             appointment.Status = status;
             return true;
         }
