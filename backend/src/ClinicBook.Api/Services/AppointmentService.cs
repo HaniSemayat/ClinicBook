@@ -126,6 +126,12 @@ public class AppointmentService : IAppointmentService
         if (existing is null)
             return false;
 
+        if (existing.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "A cancelled appointment cannot be changed back to Confirmed or Completed.");
+        }
+
         if (existing.Status.Equals(
             normalizedStatus,
             StringComparison.OrdinalIgnoreCase))
