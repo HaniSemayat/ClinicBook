@@ -16,7 +16,8 @@ public class AppointmentSlotService : IAppointmentSlotService
     public IReadOnlyList<AppointmentSlotResponseDto> GetAvailableSlots(int doctorId)
     {
         var slots = new List<AppointmentSlotResponseDto>();
-        var today = EastAfricaTime.Now.Date;
+        var now = EastAfricaTime.Now;
+        var today = now.Date;
         var slotId = 1;
 
         for (var dayOffset = 0; dayOffset < 7; dayOffset++)
@@ -33,6 +34,9 @@ public class AppointmentSlotService : IAppointmentSlotService
                  start.AddMinutes(30) <= closingTime;
                  start = start.AddMinutes(30))
             {
+                if (start <= now)
+                    continue;
+
                 slots.Add(new AppointmentSlotResponseDto
                 {
                     Id = slotId++,
