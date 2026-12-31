@@ -22,9 +22,10 @@ public class AdminApiKeyMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!context.Request.Path.StartsWithSegments(
-            "/api/v1/admin",
-            StringComparison.OrdinalIgnoreCase))
+        if (HttpMethods.IsOptions(context.Request.Method) ||
+            !context.Request.Path.StartsWithSegments(
+                "/api/v1/admin",
+                StringComparison.OrdinalIgnoreCase))
         {
             await _next(context);
             return;
