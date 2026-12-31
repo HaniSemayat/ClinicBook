@@ -46,7 +46,7 @@ public class ExceptionHandlingMiddleware
 
                 var response = ApiErrorResponse.Create(
                     "PAYLOAD_TOO_LARGE",
-                    "The request body exceeds the maximum allowed size of 1 MB.");
+                    "The request body exceeds the maximum allowed size.");
 
                 response.Error.TraceId = traceId;
 
