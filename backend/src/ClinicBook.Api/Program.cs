@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using ClinicBook.Api.Configuration;
@@ -223,9 +223,11 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:3000",
-                "http://localhost:5173")
+                "http://localhost:5173",
+                "http://127.0.0.1:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -281,11 +283,14 @@ app.UseMiddleware<RequestIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<SlowRequestMiddleware>();
 app.UseMiddleware<AuditLogMiddleware>();
-app.UseMiddleware<AdminApiKeyMiddleware>();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("FrontendPolicy");
+app.UseMiddleware<AdminApiKeyMiddleware>();
 app.UseRateLimiter();
 
 app.UseAuthentication();
