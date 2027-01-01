@@ -1,0 +1,23 @@
+# Frontend dependencies & build output
+frontend/node_modules/
+frontend/dist/
+
+# Frontend environment files (keep example template)
+frontend/.env*
+!frontend/.env.example
+
+# .NET build artifacts
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Temporary backups
+*.bak
+*.backup
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
